@@ -1,0 +1,17 @@
+scenario_name: maintenance_bess_${GRID_YEAR}_k${BUDGET}
+project_root: '${MAINTENANCE_INPUT_ROOT}'
+tyndp_input_dir: '${DATA_ROOT}/bess/tyndp2024'
+target_year: ${TYNDP_YEAR}
+scenario: NationalTrends
+network_dir: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}'
+buses_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/buses.csv'
+plants_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/plants.csv'
+buses_with_clusters_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/buses_with_clusters.csv'
+country_allocation_mode: bus_country
+bess_csv: '${DATA_ROOT}/bess/tyndp2024/bess_power_${GRID_YEAR}_tyndp2024.csv'
+# Per-market-node TYNDP table; separates Northern Ireland (UKNI) from the UK totals.
+bess_market_node_csv: '${DATA_ROOT}/raw/bess/tyndp2024/battery_${GRID_YEAR}.csv'
+load_shares_csv: '${MAINTENANCE_INPUT_ROOT}/load/target_year_${GRID_YEAR}/${NETWORK_CASE}/disaggregated_load_country_bus_shares_load_pop40_gdp60.csv'
+res_bus_capacity_csv: '${MAINTENANCE_INPUT_ROOT}/renewables/target_year_${GRID_YEAR}/${NETWORK_CASE}/res_wdpa/res_bus_cap_preprocessed/res_capacity_bus.csv'
+res_weight_column: scenario_capacity_mw
+res_technologies: pv,onwind

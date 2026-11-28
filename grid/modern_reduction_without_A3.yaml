@@ -1,0 +1,79 @@
+# Shared configuration: --target-year 2025/2030/2040.
+scenario_name: modern_reduction_corsica_without_A3
+project_root: ${PROJECT_ROOT}
+base_data_dir: ${PROJECT_ROOT}/grid
+output_root: ${PROJECT_ROOT}/grid/target_year_{target_year}
+country_reductions_csv: ${PROJECT_ROOT}/country_reductions.csv
+countries_shapefile: ${PROJECT_ROOT}/datashapes/country_shapes.geojson
+# Historical means are only used for 2025; future budgets use TYNDP National Trends.
+# Built by grid/build_country_load_mean_2025.py (mainland GB from historical hourly means, NI separate).
+country_load_mean_csv_2025: ${PROJECT_ROOT}/grid/cache/country_weights/country_load_mean_2025.csv
+tyndp_data_root: ${DATA_ROOT}
+country_weight_weather_years: [1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016]
+paths:
+  plants: ${PROJECT_ROOT}/grid/sources/xiong2025_v07/plants_with_bus.csv
+  lines: ${PROJECT_ROOT}/grid/sources/xiong2025_v07/lines.csv
+  links: ${PROJECT_ROOT}/grid/sources/xiong2025_v07/links.csv
+  buses: ${PROJECT_ROOT}/grid/sources/xiong2025_v07/buses.csv
+  converters: ${PROJECT_ROOT}/grid/sources/xiong2025_v07/converters.csv
+  transformers: ${PROJECT_ROOT}/grid/sources/xiong2025_v07/transformers.csv
+target_year: 2030
+tyndp_base_snapshot_year: 2025
+include_tyndp2020: true
+write_raw_outputs: false
+load_year: 2025
+generation_country_weight: 0.25
+load_country_weight: 0.75
+voltage_mode: simplify_380
+rescale_380_impedances: true
+hvdc_model: pypsa_ac_links
+k_total: 128
+sync_collapse: false
+network_case_prefix: ""
+network_case_suffix: _without_A3_128k
+fixed_islands:
+  enabled: true
+selected_country_cluster_codes: [A2, A4]
+excluded_country_cluster_codes: [A3]
+aggregation_modes: [line_equivalent]
+similarities: [dc_effective_reactance]
+# Other supported methods, including CNM, are opt-in comparisons.
+methods: [res_ward]
+hybrid_electrical_weight: 0.5
+spectral_tau_scale: 1.0
+pre_prune_tiny_ac_leaf_nodes: false
+pre_prune_tiny_cross_border_leaf_nodes: false
+prune_tiny_ac_leaf_nodes: false
+prune_tiny_cross_border_leaf_nodes: false
+radial_preprocessing:
+  enabled: true
+  accept_internal_limit_removal: true
+  # National borders are not electrical boundaries for radial AC contractions.
+  boundary_columns: [sync_area, sub_network]
+res_profiles:
+  profile_root: ${PROJECT_ROOT}/renewables/atlite_copy/corine_luisa_wdpa_onoff_acdc
+  cache_dir: ${PROJECT_ROOT}/grid/cache/clustering_v3
+  country_shapes: ${PROJECT_ROOT}/datashapes/country_shapes.geojson
+  offshore_shapes: ${PROJECT_ROOT}/datashapes/eez_offshore_eu27_uk_no_europe_only.geojson
+  country_column: iso2
+  offshore_country_column: ISO_TER1
+  # Kosovo is represented by Serbia in the weather-region country shapes.
+  profile_region_aliases: {XK: RS}
+  technology_weights: {pv: 1.0, onwind: 1.0, offwind: 1.0}
+  block_hours: 168
+  # Default weather_years: every year 1982-2016, every hour.
+corsica:
+  enabled: true
+  # The grid represents the islands with their HVDC connections.
+  allow_sacoi_only: true
+  sarco_omission_reason: Corsica and Sardinia are represented as separate HVDC-only islands.
+  capacity_schedule:
+    - {from_year: 2025, sacoi_mw: 300.0, corsica_mw: 50.0}
+    - {from_year: 2030, sacoi_mw: 400.0, corsica_mw: 100.0}
+  sarco:
+    # Deliberately omitted; enabling requires documented electrical parameters.
+    enabled: false
+plot_bus_position_mode: medoid
+snap_plot_positions_to_land: true
+snap_plot_max_distance_km: 20.0
+bbox: [-12, 35, 35, 72]

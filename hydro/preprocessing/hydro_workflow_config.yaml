@@ -1,0 +1,25 @@
+# Both workflows read top-level options and the common section. In order of
+# increasing precedence, settings come from script defaults, top-level keys,
+# common, the selected workflow section and explicit command-line arguments.
+# Relative base_dir and storage_override_csv paths in YAML are resolved against
+# this file. Relative output paths are resolved against base_dir.
+
+common:
+  year: 2040
+  base_dir: ${DATA_ROOT}/raw/hydro/tyndp2024
+  region_level: country  # country or market_node
+  resolve_phs_to_wr: false
+  use_default_storage_overrides: true
+  # To use another Quaranta-format CSV, set storage_override_csv here.
+  # storage_override_csv: ${DATA_ROOT}/hydro/quaranta2024/hydro_capacity_2025_quaranta.csv
+
+# Workflow sections may override common settings.
+constraints:
+  temporal_resolution: weekly  # daily or weekly
+  impute_missing_constraint_fields: true
+  output: ${DATA_ROOT}/hydro/tyndp2024/hydro_constraints_country_weekly_2040_quaranta.csv
+
+inflows:
+  weather_year_start: 1982
+  weather_year_end: 2016
+  output: ${DATA_ROOT}/hydro/tyndp2024/hydro_inflows_country_weekly_2040_quaranta.csv

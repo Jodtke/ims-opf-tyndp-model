@@ -1,0 +1,33 @@
+scenario_name: maintenance_powerplants_${GRID_YEAR}_k${BUDGET}
+steps: [thermal, other_nonres, other_res, other_availability]
+project_root: '${MAINTENANCE_INPUT_ROOT}'
+tyndp_input_dir: '${MAINTENANCE_INPUT_ROOT}'
+others_input_dir: '${DATA_ROOT}/raw/others/tyndp2024'
+maintenance_input_root: '${MAINTENANCE_INPUT_ROOT}'
+write_hourly_availability: false
+write_weekly_availability: true
+weekly_availability_method: specific_timestamp
+peak_load_root: '${DATA_ROOT}/residual_load/tyndp2024'
+target_year: ${TYNDP_YEAR}
+scenario: NationalTrends
+network_dir: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}'
+buses_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/buses.csv'
+plants_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/plants.csv'
+buses_with_clusters_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/buses_with_clusters.csv'
+country_allocation_mode: bus_country
+tyndp_thermal_csv: '${DATA_ROOT}/thermal/tyndp2024/thermal_${GRID_YEAR}_tyndp2024.csv'
+# Per-market-node TYNDP table; separates Northern Ireland (UKNI) from the UK totals.
+tyndp_thermal_market_node_csv: '${DATA_ROOT}/raw/thermal/tyndp2024/thermal_parameters_${GRID_YEAR}_tyndp2024.csv'
+revision_duration_std_csv: '${MAINTENANCE_INPUT_ROOT}/plants_median_revision_duration_weeks_country_2015-2025_planned.csv'
+revision_duration_long_csv: '${MAINTENANCE_INPUT_ROOT}/plants_max_revision_duration_weeks_country_2015-2025_planned.csv'
+fuel_prices_csv: '${PROJECT_ROOT}/powerplants/thermal_parameters_${GRID_YEAR}_consolidated.csv'
+thermal_params_csv: '${PROJECT_ROOT}/powerplants/thermal_parameters_${GRID_YEAR}_consolidated.csv'
+min_unit_mw_tyndp: 100.0
+other_nonres_csv: '${DATA_ROOT}/raw/others/tyndp2024/other_nonres_capacity_${GRID_YEAR}_tyndp2024.csv'
+other_res_csv: '${DATA_ROOT}/raw/others/tyndp2024/other_res_capacity_${GRID_YEAR}_tyndp2024.csv'
+other_nonres_include_fixed_eur_mwh_in_marginal: true
+load_shares_csv: '${MAINTENANCE_INPUT_ROOT}/load/target_year_${GRID_YEAR}/${NETWORK_CASE}/disaggregated_load_country_bus_shares_load_pop40_gdp60.csv'
+res_bus_capacity_csv: '${MAINTENANCE_INPUT_ROOT}/renewables/target_year_${GRID_YEAR}/${NETWORK_CASE}/res_wdpa/res_bus_cap_preprocessed/res_capacity_bus.csv'
+res_capacity_cells_nc: '${MAINTENANCE_INPUT_ROOT}/renewables/target_year_${GRID_YEAR}/${NETWORK_CASE}/res_wdpa/res_bus_cap_preprocessed/res_capacity_cells.nc'
+res_bus_lookup_csv: '${MAINTENANCE_INPUT_ROOT}/renewables/target_year_${GRID_YEAR}/${NETWORK_CASE}/res_wdpa/res_bus_cap_preprocessed/res_bus_lookup.csv'
+res_potential_csv:

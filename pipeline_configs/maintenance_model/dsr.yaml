@@ -1,0 +1,10 @@
+scenario_name: maintenance_dsr_${GRID_YEAR}_k${BUDGET}
+project_root: '${MAINTENANCE_INPUT_ROOT}'
+target_year: ${TYNDP_YEAR}
+scenario: NationalTrends
+network_dir: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}'
+dsr_input_dir: '${DATA_ROOT}/raw/dsr/tyndp2024'
+price_bands_csv: '${DATA_ROOT}/raw/dsr/tyndp2024/dsr_price_bands_${GRID_YEAR}_tyndp2024.csv'
+availability_csv: '${DATA_ROOT}/raw/dsr/tyndp2024/dsr_available_capacity_${GRID_YEAR}_tyndp2024.csv'
+load_shares_csv: '${MAINTENANCE_INPUT_ROOT}/load/target_year_${GRID_YEAR}/${NETWORK_CASE}/disaggregated_load_country_bus_shares_load_pop40_gdp60.csv'
+availability_resolution: weekly

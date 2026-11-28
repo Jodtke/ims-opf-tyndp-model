@@ -1,0 +1,6 @@
+{
+  "market_node": "FR15",
+  "unchanged_from_year": {"2040": 2030},
+  "reason": "User assumption: Corsica values with source year 2030 remain unchanged for target year 2040.",
+  "preserve_explicit_target_year_rows": true
+}

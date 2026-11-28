@@ -1,0 +1,22 @@
+project_root: '${MAINTENANCE_INPUT_ROOT}'
+network_dir: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}'
+target_year: ${TYNDP_YEAR}
+atlite_base_dir: '${PROJECT_ROOT}/renewables/atlite_copy'
+atlite_cases: [corine_luisa_wdpa_onoff_acdc]
+output_case_name: wdpa
+generation_long_csv: '${PROJECT_ROOT}/renewables/country_source/res_generation_country_weekly_peak_${TYNDP_YEAR}_tyndp2024.csv'
+target_capacity_csv: '${PROJECT_ROOT}/renewables/res_generation_mapping_diag_${TYNDP_YEAR}_tyndp2024.csv'
+excluded_countries_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/excluded_countries.csv'
+onshore_mask_geojsons: ['${PROJECT_ROOT}/datashapes/europe_shape.geojson']
+offshore_eez_geojson: '${PROJECT_ROOT}/datashapes/eez_offshore_eu27_uk_no_europe_only.geojson'
+min_p_max_pu: 0.0
+min_p_nom_max: 0.0
+min_distance_offshore_km:
+max_distance_offshore_km:
+start_year: 1982
+end_year: 2016
+plot_bounds: [-11.5, 34.0, 41.5, 72.5]
+plot_weather_year: 2013
+skip_plot_comparison: true
+reuse_existing_outputs: false
+overwrite: false

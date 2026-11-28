@@ -1,0 +1,6 @@
+raw_ntc: '${DATA_ROOT}/raw/transmission/tyndp2024/ntc_tyndp2024.csv'
+grid_dir: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}'
+output_dir: '${MAINTENANCE_INPUT_ROOT}/transmission/target_year_${GRID_YEAR}/${NETWORK_CASE}'
+target_year: ${TYNDP_YEAR}
+output_name: ntc_tyndp2024.csv
+excluded_countries_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/excluded_countries.csv'

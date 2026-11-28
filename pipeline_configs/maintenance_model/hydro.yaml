@@ -1,0 +1,15 @@
+common:
+  target_year: ${TYNDP_YEAR}
+  resolve_phs: false
+  project_root: '${MAINTENANCE_INPUT_ROOT}'
+  hydro_dir: '${PROJECT_ROOT}/hydro/tyndp2024'
+  country_profiles_dir: '${PROJECT_ROOT}/hydro/atlite_copy/country_profiles'
+  network_dir: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}'
+  load_csv: '${MAINTENANCE_INPUT_ROOT}/load/target_year_${GRID_YEAR}/${NETWORK_CASE}/disaggregated_load_country_bus_load_pop40_gdp60.csv'
+  country_clusters_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/cesa_country_clusters.csv'
+  country_reductions_csv: '${PROJECT_ROOT}/country_reductions.csv'
+  excluded_countries_csv: '${MAINTENANCE_INPUT_ROOT}/grid/target_year_${GRID_YEAR}/${NETWORK_CASE}/excluded_countries.csv'
+  output_dir: '${MAINTENANCE_INPUT_ROOT}/hydro/target_year_${GRID_YEAR}/${NETWORK_CASE}'
+  audit_dir: '${MAINTENANCE_INPUT_ROOT}/audit/hydro/${GRID_YEAR}/k${BUDGET}'
+  include_inflows: true
+  audit_only: false

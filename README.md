@@ -1,35 +1,40 @@
-# Integrated maintenance scheduling
+# European network preparation
 
-The paper entry point `run_paper_cost.py` minimises expected system operating cost, including dispatch and the cost of energy not served. For each resolution, 2025 uses the observed fleet. The 2030 and 2040 runs use the fleets, grids and storage capacities exported by the corresponding GTEP horizon. The transmission local search evaluates each candidate outage shift over all three weekly load blocks.
+The paper uses RES-Ward reductions of the 2025, 2030 and 2040 grids with variable budgets of 128 and 256 AC nodes. Each grid retains the independent synchronous areas, island nodes and DC terminals. National TYNDP 2024 National Trends quantities are allocated to the reduced buses. The 2025 reference case uses observed inventories and ENTSO-E time series.
 
-## Required inputs
+## Source data
 
-- **2025.** The regionalised case under `data/inputs/paper/`, observed 2016–2025 load and generation profiles, ENTSO-E availability data, the thermal inventory and ERAA cost parameters. The spatial RES preparation reads `res_capacity_basis.csv` or the combination of `res_capacity_cells.nc` and `res_bus_lookup.csv`. The latter route uses `ncdump` from the environment's `libnetcdf` package.
-- **2030 and 2040.** The case under `data/inputs/cep/<family>/<year>/`, including `cep_maintenance_manifest.json` and every file listed in it. The associated GTEP output must contain `timeseries/manifest.json`, its hourly partitions and the gas investment table. The 2040 fleet uses the 2030 gas additions as well.
-- **Operating costs and hydro.** ERAA thermal class data in `data/raw/thermal/eraa2024/`, TYNDP technology parameters in `data/raw/thermal/tyndp2024/`, fuel and carbon prices in `data/prices/`, and observed hydro utilisation from 2025 preparation.
+The paths below are relative to `PAPER_DATA_ROOT`, which defaults to the repository's `data` directory. Files that supply observations, geographical inputs and national scenario totals must be obtained separately.
 
-For a rebuild, first supply the static maintenance limits or generate them from the outage records and matched plant inventory. The scripts [derive historical durations](preprocessing/derive_historical_plant_revisions_duration.py), [derive weekly national limits](preprocessing/derive_historical_plant_weekly_revisions_country.py) and [derive target-year durations](preprocessing/derive_tyndp_plant_revisions_duration.py) describe their source columns and outputs. Regionalisation copies the prepared static tables into the case.
+| Location | Required material |
+| --- | --- |
+| `network/grid/sources/xiong2025_v07/` | Source buses, lines, links, transformers, converters and `plants_with_bus.csv` with plant locations |
+| `network/grid/tyndp2020_nt_transmission_projects/` | TYNDP National Trends line and link additions, upgrades and project status |
+| `network/datashapes/`, `network/country_reductions.csv` | National and offshore boundaries, NUTS3 population and GDP proxies, country aggregation |
+| `network/renewables/atlite_copy/corine_luisa_wdpa_onoff_acdc/` | Hourly PV and onshore/offshore wind grid-cell profiles, potential and masks for 1982–2016 |
+| `cutouts/`, `external/` | ERA5 cutouts, geospatial masks, JRC/PPM, PECD workbooks and ENTSO-E sources used to rebuild derived inputs |
+| `raw/`, `hydro/`, `thermal/`, `residual_load/` | National source tables, processed scenario inputs and weekly peak timestamps |
+| `inputs/paper/` | Static IMS inputs including revision-duration tables and historical profiles for the observed system |
 
-## One case
+The raster configuration records exclusion masks, offshore depth limits, eligible technologies and weather years. The hydro preprocessing, NUTS3 proxy, thermal parameter and renewable-source utilities in the corresponding domain folders prepare derived inputs from those sources.
 
-Run from the repository root. The preparation and validation commands check the fleet by site, the block weights and the file hashes before the solver starts.
+## Rebuild the reduced networks and nodal inputs
 
-```sh
-python run_paper.py ims --models k128 --years 2030 --prepare-inputs
-python run_paper.py ims --models k128 --years 2030 --dry-run
-python run_paper.py ims --models k128 --years 2030 --execute
-```
-
-The results are written below `results/paper128/2030/w17_w16/`. Each stage has a separate run directory with the effective settings in `run_config.json`. Schedule CSVs record maintenance by week. Dispatch CSVs use a scenario identifier that maps to the weather year and load block in `opf_load_block_scenarios.csv`. The cost launcher prints each matrix command as it runs.
-
-## Preparing a 2025 schedule for the expansion chain
-
-The original GTEP configurations take a completed single-snapshot ENS run as their 2025 predecessor. With the observed inputs prepared, the native pipeline can produce the two reference schedules.
+Run these commands from `network_disaggregation/`. The grid suite writes six concrete configurations to `PAPER_RESULTS_ROOT/preparation/grid`. Its preflight reports missing inputs for each case. The allocation generator writes 32 concrete configurations from seven domain templates to `PAPER_RESULTS_ROOT/preparation/configs`.
 
 ```sh
-python maintenance_model/run_maintenance_pipeline.py --network-reduction-variant res_ward --phases actual_opf --profiles w17_w16 --guards export_guard --models k128 k256 --run-tag reference2025
+python -m grid.build_country_load_mean_2025
+python -m grid.grid_reduction suite --check
+python -m grid.grid_reduction suite --execute
+python -m grid.diagnose_tyndp2020_integration --target-year 2030
+python -m grid.diagnose_tyndp2020_integration --target-year 2040
+python renewables/prepare_tyndp2024_country_res.py --target-year 2030 --rebuild-load-peaks
+python renewables/prepare_tyndp2024_country_res.py --target-year 2040 --rebuild-load-peaks
+python -m grid.pipeline_config
+python -m grid.run_requested_pipeline --actual-observed-spatial-basis --common-system-peak-hours --dry-run
+python -m grid.run_requested_pipeline --actual-observed-spatial-basis --common-system-peak-hours
 ```
 
-Use each resolution’s final GMS-then-TMS run directory as the 2025 maintenance source for GTEP. The directory must contain a feasible completed solution, the thermal fleet, thermal and transmission schedules, and the maintenance calendar. The coupled GTEP runner validates the 2030 handoff before advancing to 2040. See the [GTEP workflow](../network_disaggregation/planning/README.md).
+The source network is written once per year to `network/grid/raw/<year>`. Nodal load, renewables, hydro, DSR, batteries, plant inventories and transmission tables are grouped by year and exact network case in `inputs/paper/`. The runner archives existing case outputs before rebuilding and records completed stages in its run directory. When rebuilding from a separate historical hydro/other-resource profile archive, pass its location through `--actual-profile-source-root`. Reduced weather-year weights use the April–April calendar and seven representative scenarios.
 
-Implementation details are given in the [solver module guide](docs/architecture.md), [method notes](docs/methods.md) and [figure guide](docs/paper_figures.md).
+For the deterministic GTEP, the nodal allocations must also be converted to hourly series and equivalent hydro units for each grid. The following stage uses the same network identity for both products. See the [GTEP workflow](planning/README.md).

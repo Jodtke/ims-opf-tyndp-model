@@ -1,0 +1,83 @@
+# Production raster-profile case with the EEA Natura 2000 end-2024 release.
+
+start_year: 1982
+end_year: 2016
+cutout_dir: '${CUTOUT_ROOT}'
+out_dir: '${PROJECT_ROOT}/renewables/atlite_copy/corine_luisa_wdpa_onoff_acdc'
+overwrite: true
+
+resources:
+  - pv
+  - onwind
+  - offwind
+
+mask_onshore: true
+mask_offshore: true
+use_excluder_mask: true
+excluder_res_onshore: 100
+excluder_res_offshore: 200
+
+onshore_mask_shapes:
+  - '${PROJECT_ROOT}/datashapes/europe_shape.geojson'
+offshore_mask_shapes:
+  - '${PROJECT_ROOT}/datashapes/eez_offshore_eu27_uk_no_europe_only.geojson'
+onshore_regions: '${PROJECT_ROOT}/datashapes/country_shapes.geojson'
+offshore_regions: '${PROJECT_ROOT}/datashapes/eez_offshore_eu27_uk_no_europe_only.geojson'
+country_shapes: '${PROJECT_ROOT}/datashapes/country_shapes.geojson'
+
+landuse_dataset: both
+landuse_fusion: prefer-luisa
+corine_landcover_path: '${PROJECT_ROOT}/datashapes/CORINE_LANDCOVER_U2018_CLC2018_V2020_20u1.tif'
+luisa_landcover_path: '${PROJECT_ROOT}/datashapes/LUISA_basemap_020321_100m.tif'
+luisa_legend: '${PROJECT_ROOT}/datashapes/Legend_Base_Map_2018.csv'
+
+exclude_natura: true
+natura_path: '${PROJECT_ROOT}/datashapes/natura2000_end2024_100m_epsg3035.tif'
+exclude_shipdensity: true
+shipdensity_path: '${PROJECT_ROOT}/datashapes/shipdensity_raster.nc'
+shipdensity_threshold: 2.1e7
+gebco_path: '${PROJECT_ROOT}/datashapes/GEBCO_2025.nc'
+
+exclude_wdpa_offshore: true
+exclude_wdpa_onshore: true
+wdpa_polygons:
+  - '${PROJECT_ROOT}/datashapes/WDPA_WDOECM_Aug2025_Public_EU_shp_0/WDPA_WDOECM_Aug2025_Public_EU_shp-polygons.shp'
+  - '${PROJECT_ROOT}/datashapes/WDPA_WDOECM_Aug2025_Public_EU_shp_1/WDPA_WDOECM_Aug2025_Public_EU_shp-polygons.shp'
+  - '${PROJECT_ROOT}/datashapes/WDPA_WDOECM_Aug2025_Public_EU_shp_2/WDPA_WDOECM_Aug2025_Public_EU_shp-polygons.shp'
+wdpa_points:
+  - '${PROJECT_ROOT}/datashapes/WDPA_WDOECM_Aug2025_Public_EU_shp_0/WDPA_WDOECM_Aug2025_Public_EU_shp-points.shp'
+  - '${PROJECT_ROOT}/datashapes/WDPA_WDOECM_Aug2025_Public_EU_shp_1/WDPA_WDOECM_Aug2025_Public_EU_shp-points.shp'
+  - '${PROJECT_ROOT}/datashapes/WDPA_WDOECM_Aug2025_Public_EU_shp_2/WDPA_WDOECM_Aug2025_Public_EU_shp-points.shp'
+wdpa_filter: marine
+wdpa_iucn_include:
+  - IA
+  - IB
+  - II
+  - III
+wdpa_status_include:
+  - ADOPTED
+  - DESIGNATED
+  - INSCRIBED
+
+pypsa_defaults: true
+pypsa_offwind_variant: acdc
+# Retain the 60 m acdc default elsewhere, but allow deeper Portuguese WOFF sites.
+max_depth_by_country:
+  PRT: 100
+max_shore_distance: 150000
+
+availability_mode: raster
+resource_class_mode: global
+resource_classes: 30
+# Median of the 35 annual cell-level CF means (equal weight per weather year).
+resource_class_statistic: multi_year_median
+
+# Applied to each hourly PV, onshore-wind, and offshore-wind cell profile.
+clip_p_max_pu: 0.01
+
+capacity_per_sqkm_pv: 5.5
+capacity_per_sqkm_onwind: 6.0
+capacity_per_sqkm_offwind: 10.0
+
+onwind_turbine: 'Enercon_E126_7500kW'
+offwind_turbine: 'Vestas_V164_7MW_offshore'

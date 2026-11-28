@@ -1,0 +1,23 @@
+# Production hydro-profile case (country-level inflow profiles).
+# Masks, availability and capacity densities only apply to pv/onwind/offwind
+# and are therefore not configured here.
+
+start_year: 1982
+end_year: 2016
+cutout_dir: '${CUTOUT_ROOT}'
+out_dir: '${PROJECT_ROOT}/hydro/atlite_copy'
+# plants.csv and buses.csv of this reduced network define the hydro plant
+# capacities and the active country set.
+network_dir: '${PROJECT_ROOT}/grid/target_year_2030/fcrucopf_res_ward_without_A3_128k'
+hydro_output_subdir: country_profiles
+
+resources:
+  - hydro
+
+hydro_write_bus_profiles: false
+
+mask_onshore: false
+mask_offshore: false
+
+country_shapes: '${PROJECT_ROOT}/datashapes/country_shapes.geojson'
+hydro_reductions_path: '${PROJECT_ROOT}/datashapes/country_reductions.geojson'

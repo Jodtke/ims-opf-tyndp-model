@@ -10,6 +10,7 @@ from paper_paths import REPOSITORY_ROOT
 
 # Separate processes preserve the module names used by the solver's workers.
 STAGES = {
+    "example": (".", "examples.synthetic_grid", []),
     "grid": ("network_disaggregation", "grid.grid_reduction", ["suite"]),
     "configs": ("network_disaggregation", "grid.pipeline_config", []),
     "regionalise": ("network_disaggregation", "grid.run_requested_pipeline", []),
@@ -29,6 +30,7 @@ def main(argv):
         usage="%(prog)s STAGE [stage options]",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
+            "Synthetic example    example\n"
             "Grid preparation     grid, configs, regionalise\n"
             "Expansion inputs     gtep-inputs, gtep-weather, gtep-outages\n"
             "Expansion and IMS    gtep, couple, ims\n"

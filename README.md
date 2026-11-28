@@ -18,6 +18,17 @@ python run_paper.py --help
 
 The manuscript reports Python 3.11.15 and gurobipy 13.0.3. The optimisation requires a Gurobi licence supporting the model size. The supervised GTEP production run uses Windows Job Objects. For GTEP, supply a separate `fc-ruc-dcopf` checkout with the shared input reader, validation script and example schemas. The reader interface was checked with revision `7d69582841d9f17b1fdd06a868f82d629c9a6974`.
 
+## Run the synthetic example
+
+The example builds a fictional multi-region grid, solves generation and transmission expansion planning, and passes the resulting capacities to integrated maintenance scheduling. The default case has 128 AC buses. All inputs are generated locally. The optimisation uses Gurobi. Grid generation also works on its own.
+
+```sh
+python run_paper.py example
+python run_paper.py example --nodes 256 --year 2040 --grid-only
+```
+
+Use `--variant both` to compare fixed and expandable transmission on identical inputs. The [example guide](examples/synthetic_grid/README.md) describes the time samples, outputs and differences from the six European paper cases.
+
 ## Locate the study data
 
 The two roots default to `data/` and `results/` beside this README. Set them once before starting a workflow if the files live elsewhere. Relative values are resolved against the repository root. For example, in PowerShell:

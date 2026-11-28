@@ -1,0 +1,41 @@
+# 2025 IMS -> GTEP 2030 on the non-collapsed maintenance-paper k256 grid.
+# The native 2025 maintenance run must finish and pass the availability audit
+# before --execute. The same config supplies the subsequent coupled chain.
+extends: cep_maintenance_paper.yaml
+network_case: res_ward_without_A3_256k
+time:
+  # Daily planning blocks for the 256-node case.
+  # Hourly source/export data and the W17-W16 chronology remain available.
+  block_hours: 24
+input_root: '${DATA_ROOT}/planning/inputs/paper256'
+output_root: '${RESULTS_ROOT}/planning/paper256/2030'
+export_root: '{output_root}/model'
+storage_layout: compact
+model_layout: flat
+export_timeseries_root: '{output_root}/timeseries'
+targets:
+  # The k256 onshore minima for BE and DK are capped at native
+  # site capacity, as for NL. Only absent NI offshore reduces the EU total.
+  # Lists replace inherited lists, so retain the established 2030/2040 rules.
+  site_limited_lower_bounds:
+    - {target_year: 2030, model_country: NL, carrier: onwind}
+    - {target_year: 2030, model_country: BE, carrier: onwind}
+    - {target_year: 2030, model_country: DK, carrier: onwind}
+    - {target_year: 2030, model_country: NI, carrier: offwind}
+    - {target_year: 2040, model_country: NL, carrier: onwind}
+    - {target_year: 2040, model_country: BE, carrier: onwind}
+    - {target_year: 2040, model_country: NI, carrier: offwind}
+production:
+  run_name: cep_paper_k256_2030_daily
+coupling:
+  maintenance_output_root: '${RESULTS_ROOT}/coupling'
+  run_tag: cep_paper_k256
+  run_root: '${RESULTS_ROOT}/planning/paper256/chain'
+  expansion_output_root: '${RESULTS_ROOT}/planning/paper256/2040'
+  maintenance_input_root: '${DATA_ROOT}/inputs/cep/paper256'
+thermal_outages:
+  maintenance_sources:
+    2030:
+      reference_units_csv: '${IMS_2025_K256}/opf_thermal_units.csv'
+      run_dir: '${IMS_2025_K256}'
+      calendar_year: 2025

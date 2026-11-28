@@ -1,0 +1,229 @@
+# Shared assumptions for the deterministic 128- and 256-node GTEP.
+project_root: ${MAINTENANCE_INPUT_ROOT}
+data_root: ${DATA_ROOT}
+fc_ruc_src: ${FCUC_REPO}/src
+horizons:
+- 2030
+base_year: 2025
+normal:
+  timeseries_root: '{input_root}/timeseries'
+  hydro_equivalent_units_path: '{input_root}/{year}/hydro_equivalent_units.csv'
+  powerplants_root: '{project_root}/powerplants'
+  frequency_reserve_root: ${PROJECT_ROOT}/frequency_reserve
+  inertia_factors_path: ${PROJECT_ROOT}/inertia_factors_entsoe.csv
+  country_reductions: ${PROJECT_ROOT}/country_reductions.csv
+  electrolyser_root: ${PROJECT_ROOT}/electrolyser
+res:
+  capacity_factor_zero_threshold: 1.0e-05
+  atlite_dir: ${PROJECT_ROOT}/renewables/atlite_copy/corine_luisa_wdpa_onoff_acdc
+  cells_dir: '{project_root}/renewables/target_year_{year}/{network_case}/res_wdpa/res_bus_cap_preprocessed'
+
+# National capacity bands and aggregate totals are enforced per technology.
+targets:
+  site_limited_lower_bounds:
+  - target_year: 2030
+    model_country: NL
+    carrier: onwind
+  - target_year: 2030
+    model_country: NI
+    carrier: offwind
+  - target_year: 2040
+    model_country: NL
+    carrier: onwind
+  - target_year: 2040
+    model_country: BE
+    carrier: onwind
+  - target_year: 2040
+    model_country: NI
+    carrier: offwind
+  band: 0.05
+  fix_eu_total: true
+  thermal_parameters_csv: ${PROJECT_ROOT}/powerplants/thermal_parameters_{year}_consolidated.csv
+costs:
+  technology_data_csv: ${DATA_ROOT}/planning/inputs/technology_data_v0.13.3/costs_{year}.csv
+  discount_rate: 0.07
+
+# The two concrete configs select three-hour or daily planning blocks.
+time:
+  block_hours: 3
+  calendar: w17_w16
+
+# Select a deterministic stress year for each horizon using residual-load event severity.
+weather_years:
+  method: otero22
+  otero:
+    region: CESA
+    percentile: 0.9
+    severity: otero_absolute
+    sensitivity_percentiles:
+    - 0.9
+    - 0.95
+    - 0.98
+    - 0.99
+    selected_year: null
+
+# The grid is fixed in 2030. The 2040 baseline retains committed projects; other eligible corridors can expand.
+network:
+  s_max_pu: 0.7
+  loss_tangents: 2
+  expansion:
+    2030:
+      enabled: false
+      volume_factor: 1.0
+      line_max_extension_mw: 0.0
+      link_max_extension_mw: 0.0
+    2040:
+      enabled: true
+      volume_factor: 1.1
+      line_max_extension_mw: 1700.0
+      link_max_extension_mw: 2000.0
+  tyndp_projects:
+    2030:
+      mode: all
+    2040:
+      mode: committed
+      after_year: 2030
+      statuses:
+      - under_construction
+      raw_network_dir: ${PROJECT_ROOT}/grid/raw/{year}
+  impedance_iterations:
+    min: 2
+    max: 3
+    metric: relative_capacity_rms
+    tolerance: 0.05
+    final_fixed_network: true
+    require_convergence: false
+  maintenance:
+    enabled: true
+    extension_policy: proportional_corridor
+    internal_source_members: available
+    raw_network_dir: ${PROJECT_ROOT}/grid/raw/{year}
+  line_parameter_templates_csv: ${PROJECT_ROOT}/grid/diagnostics/{year}/line_parameter_templates.csv
+brownfield:
+  plants_csv: ${PROJECT_ROOT}/grid/sources/xiong2025_v07/plants_with_bus.csv
+stability:
+  enabled: false
+  f0_hz: 50.0
+  rocof_hz_per_s: 1.0
+  reserve_mw:
+    CESA: 4000.0
+  synthetic_inertia:
+    enabled: true
+    cost_eur_per_mws_a: null
+hydrogen:
+  electrolyser_allocation: optimised
+  max_electrolyser_share_per_bus: 0.25
+  reference_soc_fraction: 0.5
+
+# Combine the preceding IMS schedule with seeded unit-level forced outages.
+thermal_outages:
+  enabled: true
+  seed: 131295
+  seasonality: month_of_year
+  rate_basis: calendar_exposure
+  statistics_dir: ${PROJECT_ROOT}/powerplants/forced_outages
+  statistics_source_dir: ${DATA_ROOT}/raw/forced_outages
+  statistics_copy_dirs:
+  - ${PROJECT_ROOT}/powerplants/forced_outages
+  - '{project_root}/powerplants/forced_outages'
+  reference_units_csv: null
+  simulation_units_csv: '{project_root}/powerplants/target_year_{year}/{network_case}/thermal/thermal_units.csv'
+  include_retained_brownfield: true
+  allow_country_fuel_proxy: true
+  maintenance:
+    run_dir: null
+    calendar_year: 2025
+    calendar: w17_w16
+  output_dir: '{input_root}/{year}/availability'
+
+# Missing retained-unit parameters are imputed from same-technology donors.
+thermal_parameter_imputation:
+  countries:
+  - CH
+  - 'NO'
+  - SE
+  - FR
+  historical_csv: null
+numerics:
+  unit_system: gw_gwh
+formulation:
+  res_dispatch: bus_technology
+deterministic:
+  enabled: true
+solver:
+  Method: 2
+  Threads: 48
+  SoftMemLimit: 220.0
+  NumericFocus: 2
+  ScaleFlag: 2
+  TimeLimit: 604800
+  Crossover: 0
+  LPWarmStart: 0
+  BarConvTol: 0.0001
+
+# Numerical certificate thresholds for the full chronological LP.
+direct_lp:
+  relative_gap: 0.01
+  absolute_gap_eur: 0.01
+  physical_primal_tolerance:
+    power_mw: 10.0
+    energy_mwh: 10.0
+    transmission_volume_mw_km: 1.0
+  max_attempts: 2
+  min_barrier_tolerance: 1.0e-05
+  log_dir: '{output_root}/target_year_{year}/{network_case}/solver_logs'
+
+# The paper solves the deterministic LP. Shared numerical checks also read this solver-policy section.
+benders:
+  enabled: false
+  relative_gap: 0.01
+  absolute_gap_eur: 0.01
+  max_iterations: 200
+  time_limit_s: 604800
+  annual_time_limit_s: 7200
+  annual_global_reserve_fraction: 0.05
+  fallback_reserve_fraction: 0.3
+  warm_start: true
+  primal_tolerance: 1.0e-06
+  physical_primal_tolerance:
+    power_mw: 1.0
+    energy_mwh: 1.0
+  spatial_stability:
+    enabled: true
+  require_unchanged_eu_totals: true
+  log_dir: '{output_root}/target_year_{year}/{network_case}/solver_logs'
+  stabilization:
+    enabled: true
+    level_fraction: 0.5
+    unrestricted_interval: 5
+  adaptive_annual:
+    enabled: true
+    defer_primal_retries: true
+    primal_refinement_interval: 5
+    max_barrier_tolerance: 0.01
+    initial_relative_gap: 0.01
+    gap_fraction: 0.05
+    max_attempts: 3
+    validation_reserve_fraction: 0.1
+    validation_reserve_s: 30
+  annual_budget:
+    adaptive: true
+    minimum_s: 900
+    maximum_s: 14400
+    runtime_factor: 1.5
+    retry_factor: 1.75
+    max_retries: 1
+  checkpoint:
+    enabled: false
+    resume: true
+    directory: '{output_root}/target_year_{year}/{network_case}/checkpoints'
+production:
+  wall_limit_s: 604800.0
+  export_reserve_s: 3600
+
+# The 2040 chain freezes the audited 2030 maintenance schedule for the matching grid.
+coupling:
+  maintenance_repo: ${MAINTENANCE_REPO}
+  guard: export_guard
+  prepare_weather_selection: true
+  static_source_root: '{project_root}'

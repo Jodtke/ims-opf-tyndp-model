@@ -1,0 +1,25 @@
+# 2025 IMS -> GTEP 2030 on the non-collapsed maintenance-paper k128 grid.
+# The native 2025 maintenance run must finish and pass the availability audit
+# before --execute. The same config supplies the subsequent coupled chain.
+extends: cep_maintenance_paper.yaml
+network_case: res_ward_without_A3_128k
+input_root: '${DATA_ROOT}/planning/inputs/paper128'
+output_root: '${RESULTS_ROOT}/planning/paper128/2030'
+export_root: '{output_root}/model'
+storage_layout: compact
+model_layout: flat
+export_timeseries_root: '{output_root}/timeseries'
+production:
+  run_name: cep_paper_k128_2030
+coupling:
+  maintenance_output_root: '${RESULTS_ROOT}/coupling'
+  run_tag: cep_paper_k128
+  run_root: '${RESULTS_ROOT}/planning/paper128/chain'
+  expansion_output_root: '${RESULTS_ROOT}/planning/paper128/2040'
+  maintenance_input_root: '${DATA_ROOT}/inputs/cep/paper128'
+thermal_outages:
+  maintenance_sources:
+    2030:
+      reference_units_csv: '${IMS_2025_K128}/opf_thermal_units.csv'
+      run_dir: '${IMS_2025_K128}'
+      calendar_year: 2025

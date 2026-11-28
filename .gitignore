@@ -1,0 +1,29 @@
+# Study inputs and generated results
+/data/
+/results/
+*.ilp
+*.lp
+*.mps
+*.sol
+*.log
+gurobi.lic
+.env
+
+# Local environments, tools and intermediate files
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+*.tmp
+*.temp
+*.stackdump
+run_logs/
+tmp/

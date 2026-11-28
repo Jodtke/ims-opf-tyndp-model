@@ -1,0 +1,31 @@
+name: gtep-ims
+channels:
+  - gurobi
+  - conda-forge
+dependencies:
+  - python=3.11.15
+  - gurobi=13.0.3
+  - numpy>=1.26
+  - pandas>=2.2,<3
+  - scipy
+  - scikit-learn
+  - networkx
+  - pyyaml
+  - pyarrow
+  - openpyxl
+  - xarray=2025.6.1
+  - netcdf4
+  - libnetcdf
+  - h5py
+  - atlite=0.4.1
+  - geopandas
+  - pyproj
+  - shapely
+  - rasterio
+  - pycountry
+  - requests
+  - matplotlib
+  - cmcrameri
+  - seaborn
+  - pillow
+  - pytest

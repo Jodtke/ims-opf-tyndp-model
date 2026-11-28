@@ -1,40 +1,77 @@
-# European network preparation
+# Generation and transmission expansion planning with integrated maintenance scheduling
 
-The paper uses RES-Ward reductions of the 2025, 2030 and 2040 grids with variable budgets of 128 and 256 AC nodes. Each grid retains the independent synchronous areas, island nodes and DC terminals. National TYNDP 2024 National Trends quantities are allocated to the reduced buses. The 2025 reference case uses observed inventories and ENTSO-E time series.
+Research code for *Integrated Generation and Transmission Maintenance Scheduling for Nodal Capacity Expansion Planning*. The study uses two reduced European grids (128 and 256 buses), an observed 2025 base case and TYNDP 2024 National Trends scenarios for 2030 and 2040.
 
-## Source data
+The network workflow allocates demand, generation and storage to buses. The generation and transmission expansion planning model (GTEP) selects capacity additions for 2030 and 2040. It uses three-hour blocks on the 128-bus grid and 24-hour blocks on the 256-bus grid.
 
-The paths below are relative to `PAPER_DATA_ROOT`, which defaults to the repository's `data` directory. Files that supply observations, geographical inputs and national scenario totals must be obtained separately.
+The integrated maintenance scheduling model (IMS) minimises expected system operating cost on each grid. The objective includes dispatch costs and a penalty for energy not served (ENS) at the value of lost load. Simulated annealing provides an initial maintenance schedule. Benders decomposition then optimises generator maintenance with transmission outages fixed. Finally, a local search reschedules transmission outages with generator maintenance fixed. It evaluates each candidate move across all three weekly load blocks, weighted by weather-year probabilities and the hours each block represents.
 
-| Location | Required material |
-| --- | --- |
-| `network/grid/sources/xiong2025_v07/` | Source buses, lines, links, transformers, converters and `plants_with_bus.csv` with plant locations |
-| `network/grid/tyndp2020_nt_transmission_projects/` | TYNDP National Trends line and link additions, upgrades and project status |
-| `network/datashapes/`, `network/country_reductions.csv` | National and offshore boundaries, NUTS3 population and GDP proxies, country aggregation |
-| `network/renewables/atlite_copy/corine_luisa_wdpa_onoff_acdc/` | Hourly PV and onshore/offshore wind grid-cell profiles, potential and masks for 1982–2016 |
-| `cutouts/`, `external/` | ERA5 cutouts, geospatial masks, JRC/PPM, PECD workbooks and ENTSO-E sources used to rebuild derived inputs |
-| `raw/`, `hydro/`, `thermal/`, `residual_load/` | National source tables, processed scenario inputs and weekly peak timestamps |
-| `inputs/paper/` | Static IMS inputs including revision-duration tables and historical profiles for the observed system |
+## Set up the environment
 
-The raster configuration records exclusion masks, offshore depth limits, eligible technologies and weather years. The hydro preprocessing, NUTS3 proxy, thermal parameter and renewable-source utilities in the corresponding domain folders prepare derived inputs from those sources.
-
-## Rebuild the reduced networks and nodal inputs
-
-Run these commands from `network_disaggregation/`. The grid suite writes six concrete configurations to `PAPER_RESULTS_ROOT/preparation/grid`. Its preflight reports missing inputs for each case. The allocation generator writes 32 concrete configurations from seven domain templates to `PAPER_RESULTS_ROOT/preparation/configs`.
+Run the following commands from the repository root.
 
 ```sh
-python -m grid.build_country_load_mean_2025
-python -m grid.grid_reduction suite --check
-python -m grid.grid_reduction suite --execute
-python -m grid.diagnose_tyndp2020_integration --target-year 2030
-python -m grid.diagnose_tyndp2020_integration --target-year 2040
-python renewables/prepare_tyndp2024_country_res.py --target-year 2030 --rebuild-load-peaks
-python renewables/prepare_tyndp2024_country_res.py --target-year 2040 --rebuild-load-peaks
-python -m grid.pipeline_config
-python -m grid.run_requested_pipeline --actual-observed-spatial-basis --common-system-peak-hours --dry-run
-python -m grid.run_requested_pipeline --actual-observed-spatial-basis --common-system-peak-hours
+conda env create -f environment.yaml
+conda activate gtep-ims
+python run_paper.py --help
 ```
 
-The source network is written once per year to `network/grid/raw/<year>`. Nodal load, renewables, hydro, DSR, batteries, plant inventories and transmission tables are grouped by year and exact network case in `inputs/paper/`. The runner archives existing case outputs before rebuilding and records completed stages in its run directory. When rebuilding from a separate historical hydro/other-resource profile archive, pass its location through `--actual-profile-source-root`. Reduced weather-year weights use the April–April calendar and seven representative scenarios.
+The manuscript reports Python 3.11.15 and gurobipy 13.0.3. The optimisation requires a Gurobi licence supporting the model size. The supervised GTEP production run uses Windows Job Objects. For GTEP, supply a separate `fc-ruc-dcopf` checkout with the shared input reader, validation script and example schemas. The reader interface was checked with revision `7d69582841d9f17b1fdd06a868f82d629c9a6974`.
 
-For the deterministic GTEP, the nodal allocations must also be converted to hourly series and equivalent hydro units for each grid. The following stage uses the same network identity for both products. See the [GTEP workflow](planning/README.md).
+## Locate the study data
+
+The two roots default to `data/` and `results/` beside this README. Set them once before starting a workflow if the files live elsewhere. Relative values are resolved against the repository root. For example, in PowerShell:
+
+```powershell
+$env:PAPER_DATA_ROOT = 'path/to/study-data'
+$env:PAPER_RESULTS_ROOT = 'path/to/study-results'
+$env:PAPER_FCUC_REPO = 'path/to/fc-ruc-dcopf'
+```
+
+| Location | Contents |
+| --- | --- |
+| `data/raw/`, `data/prices/`, `data/external/`, `data/cutouts/` | Source tables, ENTSO-E observations, TYNDP and ERAA inputs, and weather cutouts |
+| `data/network/` | Common network, spatial and operating data used in regionalisation and expansion planning |
+| `data/inputs/paper/` | Prepared 2025 inputs and the regionalised source cases |
+| `data/planning/inputs/paper128/`, `paper256/` | Grid-specific GTEP input stores and availability profiles |
+| `results/planning/<family>/<year>/` | GTEP results, investment tables, hourly exports and run records |
+| `data/inputs/cep/<family>/<year>/` | Certified expansion snapshots and derived IMS operating blocks |
+| `results/<family>/<year>/w17_w16/` | IMS schedules, dispatch tables and run configurations |
+| `results/figures/` | Figures and underlying summary tables |
+
+`<family>` is `paper128` or `paper256`. The original input datasets, solved cases and run manifests are separate research artifacts. The submission identifies the corresponding author as the contact for study data.
+
+## Run the study
+
+**Inspect the configuration without study data.** These commands generate allocation YAMLs, describe the coupled stages and list the figure builders. They can be used to check a fresh checkout.
+
+```sh
+python run_paper.py configs
+python run_paper.py couple --config network_disaggregation/planning/configs/cep_maintenance_paper_k128.yaml
+python run_paper.py figures --list
+```
+
+**Rebuild the network and expansion cases.** Use `grid` to prepare the reduced grids, then `regionalise` to construct their nodal inputs. Each GTEP configuration needs the preceding 2025 maintenance run. Set `PAPER_IMS_2025_K128` and `PAPER_IMS_2025_K256` to the respective completed run directories. Run the 2030 GTEP for each resolution, then use `couple` with the same configuration for the audited 2030 maintenance handoff, 2040 expansion and maintenance export. Data preparation, commands and restart prerequisites are described in the [network workflow](network_disaggregation/README.md) and [GTEP workflow](network_disaggregation/planning/README.md).
+
+**Run the cost study on fixed expansion results.** Start here when the observed inputs, certified expansion snapshots and associated hourly stores are already available. Preparation writes the load blocks and priced thermal fleet. The dry run validates file hashes and exercises the case commands. Execution writes schedules and dispatch results.
+
+```sh
+python run_paper.py ims --prepare-inputs
+python run_paper.py ims --dry-run
+python run_paper.py ims --execute
+python run_paper.py figures
+```
+
+Append `--models k128 --years 2030` to an IMS command to select one case. Future cases also use observed hydro data. See the [IMS inputs and outputs](maintenance_model/README.md) and [figure guide](maintenance_model/docs/paper_figures.md).
+
+## Provenance of the fixed expansion cases
+
+The archived expansion chain uses maintenance schedules from an earlier single-snapshot run that minimised ENS. The `couple` stage reproduces that handoff. The `ims` stage takes the resulting investments as fixed inputs and runs the system-cost study for all six cases.
+
+## Tests
+
+```sh
+python -m pytest -q
+```
+
+The tests cover network allocation, investment carry-over, schedule transfers, dispatch equations, load-block weighting and figures. Small optimisation tests use Gurobi. Method references appear in the [IMS method notes](maintenance_model/docs/methods.md) and [bibliography](maintenance_model/references.bib).

@@ -1,0 +1,229 @@
+@article{benders1962,
+  author = {Benders, J. F.},
+  title = {Partitioning procedures for solving mixed-variables programming problems},
+  journal = {Numerische Mathematik},
+  year = {1962},
+  volume = {4},
+  pages = {238--252},
+  doi = {10.1007/BF01386316}
+}
+
+@article{rahmaniani2017,
+  author = {Rahmaniani, Ragheb and Crainic, Teodor Gabriel and Gendreau, Michel and Rei, Walter},
+  title = {The {Benders} decomposition algorithm: A literature review},
+  journal = {European Journal of Operational Research},
+  year = {2017},
+  volume = {259},
+  number = {3},
+  pages = {801--817},
+  doi = {10.1016/j.ejor.2016.12.005}
+}
+
+@article{kocuk2016,
+  author = {Kocuk, Burak and Jeon, Hyemin and Dey, Santanu S. and Linderoth, Jeff and Luedtke, James and Sun, Andy},
+  title = {A Cycle-Based Formulation and Valid Inequalities for {DC} Power Transmission Problems with Switching},
+  journal = {Operations Research},
+  year = {2016},
+  volume = {64},
+  number = {4},
+  pages = {922--938},
+  doi = {10.1287/opre.2015.1471},
+  eprint = {1412.6245v3},
+  archivePrefix = {arXiv},
+  note = {Equation (12) is referenced using arXiv version 3.}
+}
+
+@misc{crameriColourMaps,
+  author = {Crameri, Fabio},
+  title = {Scientific colour maps},
+  doi = {10.5281/zenodo.1243862},
+  url = {https://www.fabiocrameri.ch/colourmaps/},
+  note = {Palette implementations are provided by the cmcrameri dependency.}
+}
+
+% Sources for the cost-based objective (generation cost + VOLL * ENS).
+% Compiled 2026-11-23. The "note" fields record what each source was used for
+% and how far it was checked; delete them after import if they are not wanted.
+
+@article{perezcanto2008,
+  author = {Perez Canto, Salvador},
+  title = {Application of {Benders'} decomposition to power plant preventive maintenance scheduling},
+  journal = {European Journal of Operational Research},
+  year = {2008},
+  volume = {184},
+  number = {2},
+  pages = {759--777},
+  doi = {10.1016/j.ejor.2006.11.018},
+  note = {Full text read. Cost objective (start-up and production cost), 13 four-week periods with 6 subperiods each, 3 demand scenarios, no network, no unserved energy.}
+}
+
+@article{franzmann2026,
+  author = {Franzmann, David and Ludwig, Nils and Lin{\ss}en, Jochen and Stolten, Detlef and Heinrichs, Heidi},
+  title = {Assessing the reliability of a fully renewable {European} energy system},
+  journal = {Cell Reports Sustainability},
+  year = {2026},
+  pages = {100872},
+  doi = {10.1016/j.crsus.2026.100872},
+  eprint = {2602.23891},
+  archiveprefix = {arXiv},
+  note = {VoLL values (sector mean 7.3 EUR/kWh) were read from the arXiv preprint, not from the journal version. Check the published article before citing numbers.}
+}
+
+@techreport{cepa2018voll,
+  author = {{Cambridge Economic Policy Associates}},
+  title = {Study on the Estimation of the Value of Lost Load of Electricity Supply in {Europe}},
+  institution = {Agency for the Cooperation of Energy Regulators (ACER)},
+  year = {2018},
+  note = {Primary source of the official EU VoLL values used by Franzmann et al. Not read directly: verify title, date and report number against the original before citing.}
+}
+
+@techreport{ec2026electricityQ4,
+  author = {{European Commission}},
+  title = {Quarterly report on {European} electricity markets. Volume 18, issue 4, covering fourth quarter of 2025},
+  institution = {European Commission, Directorate-General for Energy, Market Observatory for Energy},
+  year = {2026},
+  url = {https://energy.ec.europa.eu/data-and-analysis/market-analysis_en},
+  urldate = {2026-11-23},
+  note = {Full text read. 2025 annual averages: spot gas 36 EUR/MWh, thermal coal CIF ARA spot 87 EUR/t, EU allowance spot 73 EUR/tCO2 (range 61--86).}
+}
+
+@techreport{ec2026gasQ4,
+  author = {{European Commission}},
+  title = {Quarterly report on {European} gas markets. Volume 18, issue 4, covering fourth quarter of 2025},
+  institution = {European Commission, Directorate-General for Energy, Market Observatory for Energy},
+  year = {2026},
+  url = {https://energy.ec.europa.eu/data-and-analysis/market-analysis_en},
+  urldate = {2026-11-23},
+  note = {Full text read. Annual average wholesale gas price 2025: 36 EUR/MWh (2024: 34 EUR/MWh), calculated from Dutch TTF day-ahead prices (footnote 11).}
+}
+
+@misc{uba2026emissionstrading,
+  author = {{Umweltbundesamt}},
+  title = {Emissions trading: {\texteuro}21 billion channeled into the {Climate} and {Transformation} {Fund}},
+  howpublished = {Press release No. 01/2026, German Emissions Trading Authority (DEHSt) at the German Environment Agency},
+  year = {2026},
+  month = jan,
+  url = {https://www.umweltbundesamt.de/en/press/pressinformation/emissions-trading-eu21-billion-channeled-into-the},
+  urldate = {2026-11-23},
+  note = {Cross-check for the CO2 price: average price of the German EUA auctions at EEX in 2025 was 73.86 EUR (2024: 65 EUR).}
+}
+
+@techreport{iea2025coal,
+  author = {{International Energy Agency}},
+  title = {Coal 2025},
+  institution = {International Energy Agency},
+  address = {Paris},
+  year = {2025},
+  url = {https://www.iea.org/reports/coal-2025},
+  urldate = {2026-11-23},
+  note = {Cross-check for the coal price (chapter "Prices and costs"): ARA CIF 6000 kcal/kg averaged USD 101/t in 2025; a second passage of the same chapter gives USD 100/t (USD 14/MWh).}
+}
+
+@misc{eia2026crude,
+  author = {{U.S. Energy Information Administration}},
+  title = {Crude oil prices fell in 2025 amid oversupply},
+  howpublished = {Today in Energy, 5 January 2026},
+  year = {2026},
+  month = jan,
+  url = {https://www.eia.gov/todayinenergy/detail.php?id=66944},
+  urldate = {2026-11-23},
+  note = {Brent spot annual average 2025: USD 69 per barrel.}
+}
+
+@misc{fredBrent2025,
+  author = {{U.S. Energy Information Administration}},
+  title = {Crude Oil Prices: {Brent} -- {Europe} ({ACOILBRENTEU})},
+  howpublished = {Retrieved from FRED, Federal Reserve Bank of St. Louis},
+  year = {2026},
+  url = {https://fred.stlouisfed.org/series/ACOILBRENTEU},
+  urldate = {2026-11-23},
+  note = {Annual values: 2024 = 80.52, 2025 = 69.14 USD per barrel. Used as a proxy for fuel-oil prices.}
+}
+
+@misc{bof2025exchangerates,
+  author = {{Bank of Finland}},
+  title = {Average annual exchange rates for the year 2025},
+  url = {https://www.suomenpankki.fi/en/statistics/interest-rates-and-exchange-rates/exchange-rates/average-annual-exchange-rates-for-the-year-2025/},
+  urldate = {2026-11-23},
+  note = {Euro reference rates published by the European Central Bank. USD per EUR, annual average 2025: 1.1300. The page shows no publication date.}
+}
+
+@misc{entsoe2024eraa,
+  author = {{ENTSO-E}},
+  title = {European Resource Adequacy Assessment ({ERAA}) 2024: common data, thermal power plant parameters},
+  year = {2024},
+  note = {Source of the efficiency, emission-factor and variable O\&M values per plant age class (local file thermal\_params\_eraa2024.csv). The web publication was not opened in this session: add the URL and exact document title from the original.}
+}
+
+@misc{entsos2024tyndpscenarios,
+  author = {{ENTSO-E} and {ENTSOG}},
+  title = {{TYNDP} 2024 Scenarios, National Trends input files},
+  year = {2024},
+  url = {https://2024.entsos-tyndp-scenarios.eu/download/},
+  note = {Source of fuel and CO2 prices for 2030/2040/2050 and of the installed capacity per country and plant age class (local files commodity\_prices.csv and thermal\_parameters\_<year>\_tyndp2024.csv).}
+}
+
+@misc{entsoe2025transparency,
+  author = {{ENTSO-E}},
+  title = {{ENTSO-E} Transparency Platform: Actual Total Load [6.1.A] and Actual Generation per Production Type [16.1.B\&C]},
+  year = {2025},
+  url = {https://transparency.entsoe.eu/},
+  note = {Hourly load and generation 2016--2025 (local copy of the file library). Used for the load blocks: system residual load, block hours, and the observed hydro output per block that limits hydro in the off-peak blocks. Add the access date of the local copy.}
+}
+
+@article{hirth2018transparency,
+  author = {Hirth, Lion and M{\"u}hlenpfordt, Jonathan and Bulkeley, Marisa},
+  title = {The {ENTSO-E} {Transparency} {Platform} -- {A} review of {Europe's} most ambitious electricity data platform},
+  journal = {Applied Energy},
+  year = {2018},
+  volume = {225},
+  pages = {1054--1067},
+  doi = {10.1016/j.apenergy.2018.04.048},
+  note = {Bibliographic record checked against Crossref on 2026-11-23; the article itself was not read in this session. Reference for data quality of the platform, relevant because the reported hydro output is incomplete for some areas.}
+}
+
+% Maintenance planning in other models and the simulated annealing literature it
+% relies on. Added 2026-11-24.
+
+@techreport{acer2026euflex,
+  author = {{European Union Agency for the Cooperation of Energy Regulators}},
+  title = {{EU-Flex} Public Modelling Specification},
+  institution = {European Union Agency for the Cooperation of Energy Regulators (ACER)},
+  year = {2026},
+  type = {Modelling specification},
+  note = {Version 1.0. Section 3.2.2 (maintenance planning, pp. 56--60) read: thermal maintenance as a pre-optimisation per target year that levels the daily capacity margin per bidding zone against a worst-case residual load (maximum demand minus minimum renewable output over all climate years, no interconnection), following the ERAA methodology, solved with simulated annealing; transmission maintenance only through reduced NTCs. Equations (7.1)--(7.9) are typeset as images and were not checked. No URL recorded; add it from the ACER website.}
+}
+
+@article{saraiva2011sa,
+  author = {Saraiva, Jo{\~a}o Tom{\'e} and Pereira, Marcelo Leandro and Mendes, Virg{\'\i}lio Torrado and Sousa, Jos{\'e} Carlos},
+  title = {A simulated annealing based approach to solve the generator maintenance scheduling problem},
+  journal = {Electric Power Systems Research},
+  year = {2011},
+  volume = {81},
+  number = {7},
+  pages = {1283--1291},
+  doi = {10.1016/j.epsr.2011.01.013},
+  note = {Bibliographic record checked against Crossref on 2026-11-24; the article was not read. Cited by ACER (2026) for simulated annealing in generator maintenance scheduling.}
+}
+
+@article{schlunz2013sa,
+  author = {Schl{\"u}nz, E. B. and van Vuuren, J. H.},
+  title = {An investigation into the effectiveness of simulated annealing as a solution approach for the generator maintenance scheduling problem},
+  journal = {International Journal of Electrical Power \& Energy Systems},
+  year = {2013},
+  volume = {53},
+  pages = {166--174},
+  doi = {10.1016/j.ijepes.2013.04.010},
+  note = {Bibliographic record checked against Crossref on 2026-11-24; the article was not read. Cited by ACER (2026) for simulated annealing in generator maintenance scheduling.}
+}
+
+@article{lindner2018tradeoffs,
+  author = {Lindner, B. G. and Brits, R. and van Vuuren, J. H. and Bekker, J.},
+  title = {Tradeoffs between levelling the reserve margin and minimising production cost in generator maintenance scheduling for regulated power systems},
+  journal = {International Journal of Electrical Power \& Energy Systems},
+  year = {2018},
+  volume = {101},
+  pages = {458--471},
+  doi = {10.1016/j.ijepes.2018.02.018},
+  note = {Bibliographic record checked against Crossref on 2026-11-24; only the abstract was read. Bi-objective model: sum of squared reserves against production cost (LP economic dispatch), multi-objective simulated annealing on the 32-unit IEEE RTS; the conflict grows as the capacity margin tightens. Supports the move from an adequacy to a cost objective. Cited by ACER (2026).}
+}

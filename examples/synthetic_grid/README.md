@@ -2,6 +2,8 @@
 
 Run the commands from the repository root after installing the environment. The default runs one 2030 scenario with 128 buses, transmission expansion enabled and four representative maintenance weeks.
 
+The [network dataset](data/README.md) contains ready-to-use 128- and 256-bus inputs for 2025, 2030 and 2040, with instructions for running an archived case.
+
 ```sh
 python run_paper.py example
 python run_paper.py example --nodes 32 --variant both

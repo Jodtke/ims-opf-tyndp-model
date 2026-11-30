@@ -20,7 +20,7 @@ The manuscript reports Python 3.11.15 and gurobipy 13.0.3. The optimisation requ
 
 ## Run the synthetic example
 
-The example builds a fictional multi-region grid, solves generation and transmission expansion planning, and passes the resulting capacities to integrated maintenance scheduling. The default case has 128 AC buses. All inputs are generated locally. The optimisation uses Gurobi. Grid generation also works on its own.
+The example builds a fictional multi-region grid, solves generation and transmission expansion planning, and passes the resulting capacities to integrated maintenance scheduling. The default case has 128 AC buses. The optimisation uses Gurobi. You can generate the inputs locally or download the [six pre-expansion networks for 2025, 2030 and 2040](examples/synthetic_grid/data/README.md).
 
 ```sh
 python run_paper.py example
